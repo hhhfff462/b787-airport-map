@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>787 MFD Overhaul · 真实机场地图与 VSD 垂直剖面</title>
+  <meta name="description" content="为微软模拟飞行 2024 的 Asobo 787-10 注入真实机场地图（AMDB）与 VSD 垂直剖面显示：数据驱动、三级回退、离线可用、原生集成。" />
+  <meta name="theme-color" content="#04070f" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="nav" id="nav">
+    <div class="nav-inner">
+      <a class="brand" href="#top" aria-label="787 MFD Overhaul 首页">
+        <span class="brand-mark">787</span>
+        <span class="brand-name">MFD <em>OVERHAUL</em></span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="主导航">
+        <a href="#features">核心功能</a>
+        <a href="#demos">交互演示</a>
+        <a href="#architecture">技术架构</a>
+        <a href="#install">安装步骤</a>
+      </nav>
+      <a class="nav-cta" href="https://flightsim.to/addon/122285/real-airport-maps-for-the-asobo-787" target="_blank" rel="noopener noreferrer">下载插件 ↗</a>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navLinks">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="top">
+      <canvas id="heroCanvas" aria-hidden="true"></canvas>
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="pulse"></span>MSFS 2024 · ASOBO 787-10 · MFD EXTENSION</p>
+          <h1>把真实世界的机场<br />装进 Asobo 787 的<span class="grad">MFD</span></h1>
+          <p class="lead">基于 Asobo 787-10 原生 MFD 源码扩展：<strong>真实机场地图（AMDB）</strong>与<strong>VSD 垂直剖面显示</strong>。数据驱动、三级回退、离线可用，与原生航电无缝融合。</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://flightsim.to/addon/122285/real-airport-maps-for-the-asobo-787" target="_blank" rel="noopener noreferrer">前往 FlightSim.to 下载 <span aria-hidden="true">↗</span></a>
+            <a class="btn btn-ghost" href="#features">探索功能</a>
+            <a class="btn btn-ghost" href="#demos">查看演示</a>
+          </div>
+          <ul class="hero-tags">
+            <li>147 座机场数据</li>
+            <li>3 级数据回退</li>
+            <li>无新增依赖</li>
+          </ul>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="hud-card">
+            <div class="hud-head">
+              <span class="hud-dot"></span>MFD PREVIEW
+              <span class="hud-live">LIVE</span>
+            </div>
+            <div class="hud-map">
+              <svg viewBox="0 0 420 210" preserveAspectRatio="xMidYMid slice">
+                <defs>
+                  <pattern id="hgrid" width="24" height="24" patternUnits="userSpaceOnUse">
+                    <path d="M24 0H0V24" fill="none" stroke="rgba(120,170,255,.08)" stroke-width="1" />
+                  </pattern>
+                </defs>
+                <rect width="420" height="210" fill="#060b16" />
+                <rect width="420" height="210" fill="url(#hgrid)" />
+                <path d="M0 168 C48 160 78 178 112 176 C142 174 158 192 150 210 L0 210 Z" fill="#0a2233" stroke="#1b4356" stroke-width="1" />
+                <polygon points="140,58 300,58 316,128 156,128" fill="#0d1626" stroke="#22324e" stroke-width="1" />
+                <g fill="none" stroke="#1a2538" stroke-width="8" stroke-linecap="round">
+                  <path d="M120 22V190" /><path d="M236 16V196" /><path d="M330 22V190" />
+                  <path d="M120 70H330" /><path d="M120 120H330" /><path d="M120 168H330" />
+                </g>
+                <g fill="none" stroke="#d9b255" stroke-width="1" stroke-dasharray="4 6" opacity=".5">
+                  <path d="M120 22V190" /><path d="M236 16V196" /><path d="M330 22V190" />
+                </g>
+                <g>
+                  <rect x="70" y="34" width="12" height="142" rx="2" fill="#2b3648" />
+                  <rect x="352" y="22" width="12" height="166" rx="2" fill="#2b3648" />
+                  <line x1="76" y1="42" x2="76" y2="168" stroke="#fff" stroke-width="1.1" stroke-dasharray="9 7" opacity=".7" />
+                  <line x1="358" y1="30" x2="358" y2="180" stroke="#fff" stroke-width="1.1" stroke-dasharray="9 7" opacity=".7" />
+                </g>
+                <rect x="164" y="76" width="112" height="42" rx="5" fill="#111d31" stroke="#2c4164" />
+                <g fill="#0f1929" stroke="#26365a">
+                  <rect x="180" y="138" width="18" height="12" /><rect x="204" y="140" width="26" height="10" />
+                  <rect x="292" y="70" width="20" height="14" />
+                </g>
+                <g stroke="#4be8ff" stroke-width="1" opacity=".65">
+                  <path d="M168 76v-9" /><path d="M188 76v-9" /><path d="M208 76v-9" />
+                  <path d="M228 76v-9" /><path d="M248 76v-9" /><path d="M268 76v-9" />
+                </g>
+                <g>
+                  <circle cx="210" cy="106" r="46" fill="none" stroke="rgba(75,232,255,.12)" />
+                  <circle cx="210" cy="106" r="92" fill="none" stroke="rgba(75,232,255,.08)" />
+                  <g>
+                    <line x1="210" y1="106" x2="210" y2="14" stroke="rgba(75,232,255,.35)" stroke-width="1" />
+                    <animateTransform attributeName="transform" type="rotate" from="0 210 106" to="360 210 106" dur="9s" repeatCount="indefinite" />
+                  </g>
+                </g>
+                <path d="M64 172 C88 130 108 96 122 66 C150 44 190 34 226 28" fill="none" stroke="#ff3fd0" stroke-width="1.8" stroke-dasharray="6 5" opacity=".85" />
+                <circle r="3.4" fill="#ff3fd0">
+                  <animateMotion dur="8s" repeatCount="indefinite" rotate="auto" path="M64 172 C88 130 108 96 122 66 C150 44 190 34 226 28" />
+                </circle>
+                <circle cx="226" cy="28" r="3" fill="none" stroke="#ff3fd0" stroke-width="1.5" />
+              </svg>
+              <div class="hud-map-meta"><span>RJAA</span><span>35.76°N / 140.38°E</span></div>
+            </div>
+            <div class="hud-profile">
+              <svg viewBox="0 0 420 130" preserveAspectRatio="xMidYMid slice">
+                <rect width="420" height="130" fill="#060b16" />
+                <g stroke="rgba(180,200,235,.10)">
+                  <line x1="0" y1="34" x2="420" y2="34" /><line x1="0" y1="74" x2="420" y2="74" />
+                </g>
+                <g fill="none" stroke="rgba(232,238,252,.35)" stroke-width="1" stroke-dasharray="4 4">
+                  <line x1="112" y1="14" x2="112" y2="118" />
+                  <line x1="176" y1="14" x2="176" y2="118" />
+                  <line x1="252" y1="14" x2="252" y2="118" />
+                  <line x1="318" y1="14" x2="318" y2="118" />
+                  <line x1="372" y1="14" x2="372" y2="118" />
+                </g>
+                <line x1="24" y1="84" x2="404" y2="84" stroke="#ff3fd0" stroke-width="1.2" stroke-dasharray="9 6" opacity=".5" />
+                <polyline points="20,116 60,104 112,92 176,72 252,52 318,40 372,38 402,36" fill="none" stroke="#ff3fd0" stroke-width="2.2" stroke-linejoin="round" />
+                <g fill="none" stroke="#dfe8fb" stroke-width="1.2">
+                  <polygon points="112,84 106,94 118,94" />
+                  <polygon points="176,64 170,74 182,74" />
+                  <polygon points="252,44 246,54 258,54" />
+                  <polygon points="318,31 312,41 324,41" />
+                </g>
+                <g fill="#7290b8" font-family="monospace" font-size="7.5">
+                  <text x="112" y="11" text-anchor="middle">AA231</text>
+                  <text x="176" y="11" text-anchor="middle">AA232</text>
+                  <text x="252" y="11" text-anchor="middle">AA275</text>
+                  <text x="318" y="11" text-anchor="middle">AA276</text>
+                  <text x="372" y="11" text-anchor="middle">ELKUR</text>
+                </g>
+                <circle r="3.2" fill="#fff">
+                  <animateMotion dur="7s" repeatCount="indefinite" path="M20 116 L60 104 L112 92 L176 72 L252 52 L318 40 L372 38 L402 36" />
+                </circle>
+                <text x="12" y="22" fill="#ff3fd0" font-family="monospace" font-size="10" font-weight="700">10,000</text>
+              </svg>
+            </div>
+            <div class="hud-foot"><span>AMDB · 147 AIRPORTS</span><span>VSD · READY</span></div>
+          </div>
+          <div class="hud-glow" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div class="wrap">
+        <div class="stats" data-reveal>
+          <div class="stat">
+            <div class="stat-val"><span class="stat-prefix">≈</span><span class="stat-num" data-count="4700">4,700</span></div>
+            <div class="stat-label">行新增引擎代码</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val"><span class="stat-num" data-count="147">147</span></div>
+            <div class="stat-label">座机场本地数据</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val"><span class="stat-num" data-count="3">3</span></div>
+            <div class="stat-label">级数据源回退</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val"><span class="stat-num" data-count="2">2</span></div>
+            <div class="stat-label">项核心航电模块</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FEATURES ============ -->
+    <section class="section" id="features">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="eyebrow">CORE MODULES</p>
+          <h2>两块航电屏幕，<span class="grad-cyan">一次补齐</span></h2>
+          <p class="section-sub">Asobo 787 原生 MFD 缺少的两项关键信息：机场的真实几何，以及航路的垂直维度。</p>
+        </header>
+
+        <div class="feature-grid">
+          <article class="feature-card reveal" style="--accent:#4be8ff;--accent-soft:rgba(75,232,255,.14)">
+            <div class="feature-top">
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 21V3" /><path d="M21 21V3" /><path d="M3 12h18" /><path d="M8 3v18" stroke-dasharray="2 3" />
+                </svg>
+              </span>
+              <span class="feature-tag">AIRPORT MAP</span>
+            </div>
+            <h3>真实机场地图</h3>
+            <p class="feature-desc">把真实世界的机场几何搬进 MFD：跑道、滑行道、机坪与机位以矢量方式渲染，OSM 建筑与水系叠加其上。</p>
+            <div class="feature-visual" aria-hidden="true">
+              <svg viewBox="0 0 520 200">
+                <defs>
+                  <pattern id="fmapGrid" width="26" height="26" patternUnits="userSpaceOnUse">
+                    <path d="M26 0H0V26" fill="none" stroke="rgba(120,170,255,.07)" stroke-width="1" />
+                  </pattern>
+                </defs>
+                <rect width="520" height="200" fill="#060b16" />
+                <rect width="520" height="200" fill="url(#fmapGrid)" />
+                <path d="M0 150 C60 140 90 165 140 160 C180 156 200 180 190 200 L0 200 Z" fill="#0a2233" stroke="#1d4c66" stroke-width="1" />
+                <polygon points="200,55 360,55 380,125 220,125" fill="#0f1828" stroke="#243350" stroke-width="1" />
+                <g fill="none" stroke="#1b2639" stroke-width="7" stroke-linecap="round">
+                  <path d="M160 30V180" /><path d="M330 30V180" />
+                  <path d="M160 60H330" /><path d="M160 110H330" /><path d="M160 160H330" />
+                </g>
+                <g fill="none" stroke="#d8b35a" stroke-width="1" stroke-dasharray="4 5" opacity=".55">
+                  <path d="M160 30V180" /><path d="M330 30V180" />
+                  <path d="M160 60H330" /><path d="M160 110H330" /><path d="M160 160H330" />
+                </g>
+                <g>
+                  <rect x="95" y="36" width="14" height="130" rx="2" fill="#2b374b" />
+                  <rect x="395" y="22" width="14" height="156" rx="2" fill="#2b374b" />
+                  <line x1="102" y1="42" x2="102" y2="160" stroke="#fff" stroke-width="1.2" stroke-dasharray="10 8" opacity=".75" />
+                  <line x1="402" y1="28" x2="402" y2="172" stroke="#fff" stroke-width="1.2" stroke-dasharray="10 8" opacity=".75" />
+                  <text x="102" y="30" fill="#9fb3d4" font-size="8" text-anchor="middle" font-family="monospace">16R</text>
+                  <text x="102" y="178" fill="#9fb3d4" font-size="8" text-anchor="middle" font-family="monospace">34L</text>
+                  <text x="402" y="16" fill="#9fb3d4" font-size="8" text-anchor="middle" font-family="monospace">16L</text>
+                  <text x="402" y="190" fill="#9fb3d4" font-size="8" text-anchor="middle" font-family="monospace">34R</text>
+                </g>
+                <rect x="220" y="62" width="120" height="50" rx="6" fill="#121e33" stroke="#2f4468" />
+                <text x="280" y="92" fill="#8fa6c8" font-size="9" text-anchor="middle" font-family="monospace">TERMINAL 1</text>
+                <g fill="#0f1a2c" stroke="#26385a">
+                  <rect x="200" y="130" width="16" height="12" /><rect x="222" y="134" width="22" height="9" />
+                  <rect x="340" y="60" width="20" height="14" /><rect x="356" y="96" width="16" height="10" />
+                </g>
+                <g stroke="#4be8ff" stroke-width="1" opacity=".7">
+                  <path d="M225 58v-8" /><path d="M245 58v-8" /><path d="M265 58v-8" />
+                  <path d="M285 58v-8" /><path d="M305 58v-8" /><path d="M325 58v-8" />
+                </g>
+                <path d="M140 170 C150 120 160 80 168 40" fill="none" stroke="#ff3fd0" stroke-width="1.6" stroke-dasharray="6 5" />
+                <circle cx="140" cy="170" r="3.5" fill="#ff3fd0" />
+                <text x="20" y="26" fill="#4be8ff" font-size="10" font-family="monospace" letter-spacing="1">RJAA · AIRPORT MAP</text>
+                <text x="20" y="40" fill="#5f6f8d" font-size="8" font-family="monospace">GATEWAY + OSM · VECTOR</text>
+              </svg>
+            </div>
+            <ul class="feature-list">
+              <li>矢量绘制跑道、滑行道、机坪、机位与等待线</li>
+              <li>OSM 建筑与水系叠加，机场布局一目了然</li>
+              <li>机场识别框显示 ICAO 与 AIRAC 有效期</li>
+              <li>三级数据源：本地 JSON → 本地桥 → MSFS 内置设施</li>
+            </ul>
+          </article>
+
+          <article class="feature-card reveal" style="--accent:#ff3fd0;--accent-soft:rgba(255,63,208,.14)">
+            <div class="feature-top">
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 20h18" /><path d="M3 20V5" /><path d="M5 17l5-4 4-5 6-3" /><path d="M15 5h5v5" />
+                </svg>
+              </span>
+              <span class="feature-tag">VERTICAL PROFILE</span>
+            </div>
+            <h3>VSD 垂直剖面</h3>
+            <p class="feature-desc">把航路的高度维画出来：高度约束、剖面曲线、速度点、等待航线与复飞轨迹，一屏掌握。</p>
+            <div class="feature-visual" aria-hidden="true">
+              <svg viewBox="0 0 520 200">
+                <rect width="520" height="200" fill="#060b16" />
+                <rect x="0" y="6" width="44" height="188" fill="rgba(255,255,255,.045)" />
+                <g stroke="rgba(180,200,235,.10)">
+                  <line x1="44" y1="42" x2="512" y2="42" /><line x1="44" y1="94" x2="512" y2="94" /><line x1="44" y1="146" x2="512" y2="146" />
+                </g>
+                <g fill="#dfe8fb" font-family="monospace" font-size="9" text-anchor="end">
+                  <text x="38" y="46">48,000</text><text x="38" y="98">32,000</text><text x="38" y="150">16,000</text>
+                </g>
+                <line x1="44" y1="168" x2="512" y2="168" stroke="#ff3fd0" stroke-width="1.6" stroke-dasharray="9 6" opacity=".8" />
+                <text x="10" y="16" fill="#ff3fd0" font-family="monospace" font-size="10" font-weight="700">10,000</text>
+                <g fill="none" stroke="rgba(232,238,252,.5)" stroke-width="1" stroke-dasharray="5 4">
+                  <line x1="120" y1="36" x2="120" y2="180" /><line x1="210" y1="36" x2="210" y2="180" />
+                  <line x1="300" y1="36" x2="300" y2="180" /><line x1="390" y1="36" x2="390" y2="180" />
+                  <line x1="460" y1="36" x2="460" y2="180" />
+                </g>
+                <g fill="#c9d6ee" font-family="monospace" font-size="8" text-anchor="middle">
+                  <text x="120" y="22">AA231</text><text x="120" y="33">4930A</text>
+                  <text x="210" y="22">AA232</text><text x="210" y="33">8860A</text>
+                  <text x="300" y="22">AA275</text><text x="300" y="33">15700A</text>
+                  <text x="390" y="22">AA276</text><text x="390" y="33">FL187A</text>
+                  <text x="460" y="22">ELKUR</text><text x="460" y="33">FL187A</text>
+                </g>
+                <polyline points="96,192 120,180 210,128 300,96 390,82 460,78 500,76" fill="none" stroke="#ff3fd0" stroke-width="2.6" stroke-linejoin="round" />
+                <g fill="none" stroke="#e8eefc" stroke-width="1.2">
+                  <polygon points="120,174 114,184 126,184" />
+                  <polygon points="210,122 204,132 216,132" />
+                  <polygon points="300,90 294,100 306,100" />
+                  <polygon points="390,76 384,86 396,86" />
+                  <polygon points="460,72 454,82 466,82" />
+                </g>
+                <path d="M360 58 l8 -7 l8 7 l-8 7 Z" fill="none" stroke="#fff" stroke-width="1.4" />
+                <circle cx="232" cy="140" r="3.4" fill="#fff" />
+                <line x1="44" y1="180" x2="512" y2="180" stroke="#e6eefc" stroke-width="1.4" />
+                <g fill="#dfe8fb" font-family="monospace" font-size="8" text-anchor="middle">
+                  <text x="44" y="194">0</text><text x="160" y="194">40</text><text x="277" y="194">80</text>
+                  <text x="394" y="194">120</text><text x="512" y="194">160</text>
+                </g>
+              </svg>
+            </div>
+            <ul class="feature-list">
+              <li>高度轴（0–48,000 ft）、选高基准线、TOC/TOD 与 S/C 台阶</li>
+              <li>航点高度约束三角（A / A+ / A− / 区间）与预测高度</li>
+              <li>等待航线、复飞轨迹、最低标准与 FIX 信息</li>
+              <li>速度点与襟翼机动速度（F1 / F5 / F20）</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DEMOS ============ -->
+    <section class="section" id="demos">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="eyebrow">INTERACTIVE DEMOS</p>
+          <h2>上手摸一摸<span class="grad">真实渲染</span></h2>
+          <p class="section-sub">两个纯前端演示，用 SVG 还原 MFD 上的真实绘制方式。拖一拖、点一点，感受数据如何变成航电画面。</p>
+        </header>
+
+        <!-- Airport map demo -->
+        <article class="demo-card reveal" id="demo-map">
+          <header class="demo-head">
+            <span class="demo-index">01</span>
+            <div>
+              <h3>真实机场地图 <small>AIRPORT MAP</small></h3>
+              <p>跑道、滑行道、机坪、机位、建筑与水系分层矢量渲染，可拖拽平移、按钮缩放、逐层开关。</p>
+            </div>
+          </header>
+          <div class="demo-body">
+            <div class="map-stage">
+              <svg id="amapSvg" viewBox="0 0 640 440" role="img" aria-label="机场矢量地图交互演示">
+                <defs>
+                  <pattern id="amapGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+                    <path d="M32 0H0V32" fill="none" stroke="rgba(120,170,255,.07)" stroke-width="1" />
+                  </pattern>
+                  <radialGradient id="mapGlow" cx="50%" cy="45%" r="70%">
+                    <stop offset="0%" stop-color="#0c1629" />
+                    <stop offset="100%" stop-color="#050911" />
+                  </radialGradient>
+                </defs>
+                <rect width="640" height="440" fill="#050911" />
+                <rect width="640" height="440" fill="url(#amapGrid)" />
+                <rect width="640" height="440" fill="url(#mapGlow)" opacity=".6" />
+
+                <g id="layerWater">
+                  <path d="M0 0 H110 C122 28 104 50 84 62 C58 80 28 74 0 90 Z" fill="#0a2130" stroke="#1b4356" stroke-width="1.2" />
+                  <path d="M520 440 C540 408 570 392 604 390 C620 388 632 396 640 404 V440 Z" fill="#0a2130" stroke="#1b4356" stroke-width="1.2" />
+                  <text x="24" y="34" fill="#3d7a96" font-family="monospace" font-size="10" letter-spacing="1">WATER</text>
+                </g>
+
+                <g id="layerBuildings" fill="#111c2e" stroke="#283a59" stroke-width="1">
+                  <rect x="250" y="12" width="46" height="30" rx="3" />
+                  <rect x="302" y="18" width="30" height="20" rx="3" />
+                  <rect x="486" y="300" width="62" height="42" rx="4" />
+                  <rect x="552" y="308" width="40" height="26" rx="3" />
+                  <rect x="496" y="352" width="30" height="20" rx="3" />
+                  <rect x="20" y="120" width="34" height="24" rx="3" />
+                  <rect x="24" y="356" width="44" height="34" rx="4" />
+                </g>
+
+                <g id="layerApron">
+                  <polygon points="96,118 180,118 180,332 96,332" fill="#0e1727" stroke="#22314e" stroke-width="1.2" />
+                  <polygon points="470,120 606,120 606,230 470,230" fill="#0e1727" stroke="#22314e" stroke-width="1.2" />
+                  <text x="108" y="136" fill="#5d7194" font-family="monospace" font-size="9" letter-spacing="1">APRON A</text>
+                  <text x="482" y="138" fill="#5d7194" font-family="monospace" font-size="9" letter-spacing="1">CARGO</text>
+                  <rect x="30" y="150" width="58" height="140" rx="5" fill="#131f35" stroke="#30476d" />
+                  <text x="59" y="214" fill="#93a9cc" font-family="monospace" font-size="9" text-anchor="middle" transform="rotate(-90 59 214)">TERMINAL 1</text>
+                </g>
+
+                <g id="layerStands">
+                  <g stroke="#4be8ff" stroke-width="1.2" opacity=".65">
+                    <path d="M96 160 H132" /><path d="M96 185 H132" /><path d="M96 210 H132" /><path d="M96 235 H132" />
+                    <path d="M96 260 H132" /><path d="M96 285 H132" /><path d="M96 310 H132" />
+                    <path d="M500 150 H540" /><path d="M500 176 H540" /><path d="M500 202 H540" />
+                  </g>
+                  <g fill="#4be8ff">
+                    <circle cx="132" cy="160" r="2.4" /><circle cx="132" cy="185" r="2.4" /><circle cx="132" cy="210" r="2.4" />
+                    <circle cx="132" cy="235" r="2.4" /><circle cx="132" cy="260" r="2.4" /><circle cx="132" cy="285" r="2.4" />
+                    <circle cx="132" cy="310" r="2.4" /><circle cx="540" cy="150" r="2.4" /><circle cx="540" cy="176" r="2.4" />
+                    <circle cx="540" cy="202" r="2.4" />
+                  </g>
+                  <g fill="#5b7196" font-family="monospace" font-size="8" text-anchor="middle">
+                    <text x="150" y="163">101</text><text x="150" y="188">102</text><text x="150" y="213">103</text>
+                    <text x="150" y="238">104</text><text x="150" y="263">105</text><text x="150" y="288">106</text>
+                    <text x="150" y="313">107</text>
+                  </g>
+                </g>
+
+                <g id="layerTaxiways">
+                  <g fill="none" stroke="#1a2538" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M186 56 V412" /><path d="M318 50 V420" /><path d="M456 46 V414" />
+                    <path d="M186 110 H456" /><path d="M186 190 H456" /><path d="M186 270 H456" /><path d="M186 350 H456" />
+                    <path d="M96 130 H186" />
+                  </g>
+                  <g fill="none" stroke="#d9b255" stroke-width="1.2" stroke-dasharray="6 7" opacity=".6">
+                    <path d="M186 56 V412" /><path d="M318 50 V420" /><path d="M456 46 V414" />
+                    <path d="M186 110 H456" /><path d="M186 190 H456" /><path d="M186 270 H456" /><path d="M186 350 H456" />
+                    <path d="M96 130 H186" />
+                  </g>
+                  <g fill="none" stroke="#f2c14e" stroke-width="2.4">
+                    <path d="M203 104 V116" /><path d="M203 184 V196" /><path d="M203 264 V276" /><path d="M203 344 V356" />
+                    <path d="M433 104 V116" /><path d="M433 184 V196" /><path d="M433 264 V276" /><path d="M433 344 V356" />
+                  </g>
+                  <g fill="#6d7f9f" font-family="monospace" font-size="9">
+                    <text x="170" y="102">A</text><text x="330" y="44">B</text><text x="464" y="92">C</text>
+                  </g>
+                </g>
+
+                <g id="layerRunways">
+                  <g>
+                    <rect x="214" y="64" width="18" height="328" rx="2" fill="#2b3648" stroke="#3d4b63" />
+                    <line x1="223" y1="78" x2="223" y2="378" stroke="#fff" stroke-width="1.4" stroke-dasharray="14 10" opacity=".8" />
+                    <g fill="#e9eef8">
+                      <rect x="218" y="68" width="3" height="10" /><rect x="225" y="68" width="3" height="10" />
+                      <rect x="218" y="378" width="3" height="10" /><rect x="225" y="378" width="3" height="10" />
+                    </g>
+                    <text x="223" y="54" fill="#a9bcdd" font-family="monospace" font-size="11" text-anchor="middle">16R</text>
+                    <text x="223" y="408" fill="#a9bcdd" font-family="monospace" font-size="11" text-anchor="middle">34L</text>
+                  </g>
+                  <g>
+                    <rect x="404" y="48" width="18" height="360" rx="2" fill="#2b3648" stroke="#3d4b63" />
+                    <line x1="413" y1="62" x2="413" y2="394" stroke="#fff" stroke-width="1.4" stroke-dasharray="14 10" opacity=".8" />
+                    <g fill="#e9eef8">
+                      <rect x="408" y="52" width="3" height="10" /><rect x="415" y="52" width="3" height="10" />
+                      <rect x="408" y="394" width="3" height="10" /><rect x="415" y="394" width="3" height="10" />
+                    </g>
+                    <text x="413" y="38" fill="#a9bcdd" font-family="monospace" font-size="11" text-anchor="middle">16L</text>
+                    <text x="413" y="424" fill="#a9bcdd" font-family="monospace" font-size="11" text-anchor="middle">34R</text>
+                  </g>
+                </g>
+
+                <g id="layerLabels">
+                  <text x="140" y="408" fill="#4be8ff" font-family="monospace" font-size="15" font-weight="700" letter-spacing="2">RJAA</text>
+                  <text x="140" y="424" fill="#5f6f8d" font-family="monospace" font-size="9" letter-spacing="1">NARITA INTL · VECTOR AMDB</text>
+                </g>
+
+                <g id="layerRadar" fill="none" stroke="rgba(75,232,255,.10)">
+                  <circle cx="320" cy="220" r="70" /><circle cx="320" cy="220" r="140" />
+                  <circle cx="320" cy="220" r="205" />
+                  <g>
+                    <line x1="320" y1="220" x2="320" y2="18" stroke="rgba(75,232,255,.28)" stroke-width="1" />
+                    <animateTransform attributeName="transform" type="rotate" from="0 320 220" to="360 320 220" dur="14s" repeatCount="indefinite" />
+                  </g>
+                </g>
+              </svg>
+              <div class="map-readout" id="mapReadout">RJAA · 缩放 100%</div>
+              <div class="map-hint">拖拽平移 · 矢量渲染</div>
+            </div>
+
+            <aside class="demo-side">
+              <div class="side-block">
+                <div class="side-title">图层</div>
+                <div class="layer-toggles">
+                  <label class="toggle"><input type="checkbox" data-layer="runways" checked /><span>跑道</span></label>
+                  <label class="toggle"><input type="checkbox" data-layer="taxiways" checked /><span>滑行道</span></label>
+                  <label class="toggle"><input type="checkbox" data-layer="apron" checked /><span>机坪与机位</span></label>
+                  <label class="toggle"><input type="checkbox" data-layer="buildings" checked /><span>建筑</span></label>
+                  <label class="toggle"><input type="checkbox" data-layer="water" checked /><span>水系</span></label>
+                </div>
+              </div>
+              <div class="side-block">
+                <div class="side-title">视图</div>
+                <div class="map-tools">
+                  <button type="button" data-zoom="in" aria-label="放大">＋</button>
+                  <button type="button" data-zoom="out" aria-label="缩小">－</button>
+                  <button type="button" data-zoom="reset">复位</button>
+                </div>
+              </div>
+              <div class="side-block">
+                <div class="side-title">机场</div>
+                <div class="airport-meta">
+                  <div><span>ICAO</span><b>RJAA</b></div>
+                  <div><span>NAME</span><b>成田国际</b></div>
+                  <div><span>DATA</span><b>Gateway + OSM</b></div>
+                  <div><span>FALLBACK</span><b>File → Bridge → MSFS</b></div>
+                </div>
+              </div>
+              <p class="demo-note">图为矢量示意；实机渲染来自 <code>b789_amap/*.json</code>，由 <code>B788AmapLayer</code> 按比例与朝向投影。</p>
+            </aside>
+          </div>
+        </article>
+
+        <!-- VSD demo -->
+        <article class="demo-card reveal" id="demo-vsd">
+          <header class="demo-head">
+            <span class="demo-index">02</span>
+            <div>
+              <h3>VSD 垂直剖面 <small>VERTICAL SITUATION DISPLAY</small></h3>
+              <p>用截图中的同一组航路（DE18L → AA231 → AA232 → AA236 → AA275 → AA276 → AA277 → ELKUR）还原剖面：约束为锚点、距离线性插值。</p>
+            </div>
+          </header>
+          <div class="demo-body">
+            <div class="vsd-stage">
+              <svg id="vsdSvg" viewBox="0 0 640 420" role="img" aria-label="VSD 垂直剖面交互演示"></svg>
+              <div class="vsd-chip" id="vsdChip">routeMode = false · 回退剖面</div>
+            </div>
+            <aside class="demo-side">
+              <div class="side-block">
+                <div class="side-title">演示控制</div>
+                <div class="vsd-controls">
+                  <button type="button" id="vsdPlay" class="chip-btn">▶ 播放爬升</button>
+                  <button type="button" id="vsdLnav" class="chip-btn" aria-pressed="false">LNAV 预位：关</button>
+                </div>
+                <label class="range-label" for="vsdSlider">飞机位置 <output id="vsdOutput">0 NM</output></label>
+                <input id="vsdSlider" class="range" type="range" min="0" max="1000" value="0" step="1" />
+              </div>
+              <div class="side-block">
+                <div class="side-title">实时读数</div>
+                <div class="readouts">
+                  <div class="readout"><span>ALT</span><b id="vsdAlt">0 ft</b></div>
+                  <div class="readout"><span>NEXT</span><b id="vsdNext">DE18L</b></div>
+                  <div class="readout"><span>TO NEXT</span><b id="vsdDist">6.0 NM</b></div>
+                  <div class="readout"><span>MODE</span><b id="vsdMode">地面 · LNAV 未预位</b></div>
+                </div>
+              </div>
+              <p class="demo-note"><b>修复要点</b>　即使 VNAV 预测不可用或未预位 LNAV，<code>route()</code> 也会以当前高度与公布约束为锚点插值，并放宽 <code>verts</code> 构建条件，剖面线依旧连续。</p>
+            </aside>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ ARCHITECTURE ============ -->
+    <section class="section" id="architecture">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="eyebrow">ARCHITECTURE</p>
+          <h2>原生 MFD，<span class="grad">外科手术式</span>集成</h2>
+          <p class="section-sub">不重写仪表，只在既有接入点挂载独立引擎：<code>NdMap</code>、<code>NdInformation</code>、<code>MenuDropdown</code> 与三个 wiring hook。</p>
+        </header>
+
+        <div class="arch-wrap reveal">
+          <svg class="arch-svg" viewBox="0 0 1000 600" role="img" aria-label="技术架构图">
+            <g class="arch-line cyan">
+              <path d="M500 96 V120 H175 V152" />
+              <path d="M500 96 V152" />
+              <path d="M175 220 V276" />
+              <path d="M500 220 V276" />
+              <path d="M175 340 V382" />
+              <path d="M175 438 V478" />
+              <path d="M500 340 V382" />
+            </g>
+            <g class="arch-line mag">
+              <path d="M500 96 V120 H825 V152" />
+              <path d="M825 220 V276" />
+              <path d="M825 340 V360" />
+              <path d="M825 458 V478" />
+            </g>
+
+            <rect class="arch-box main" x="330" y="24" width="340" height="72" rx="14" />
+            <text class="arch-title" x="500" y="56" text-anchor="middle">ASOBO 787-10 · MFD</text>
+            <text class="arch-sub" x="500" y="76" text-anchor="middle">MFD.js &amp; MFD.css · WTB787_10</text>
+
+            <rect class="arch-box cyan" x="50" y="152" width="250" height="68" rx="12" />
+            <text class="arch-title" x="175" y="182" text-anchor="middle">NdMap</text>
+            <text class="arch-sub" x="175" y="201" text-anchor="middle">buildMapSystem()</text>
+
+            <rect class="arch-box cyan" x="375" y="152" width="250" height="68" rx="12" />
+            <text class="arch-title" x="500" y="182" text-anchor="middle">NdInformation</text>
+            <text class="arch-sub" x="500" y="201" text-anchor="middle">render()</text>
+
+            <rect class="arch-box mag" x="700" y="152" width="250" height="68" rx="12" />
+            <text class="arch-title" x="825" y="182" text-anchor="middle">MenuDropdown</text>
+            <text class="arch-sub" x="825" y="201" text-anchor="middle">VSD 复选框</text>
+
+            <rect class="arch-box cyan" x="50" y="276" width="250" height="64" rx="12" />
+            <text class="arch-title" x="175" y="304" text-anchor="middle">B788AmapLayer</text>
+            <text class="arch-sub" x="175" y="322" text-anchor="middle">MapLayer · canvas 矢量渲染</text>
+
+            <rect class="arch-box cyan" x="375" y="276" width="250" height="64" rx="12" />
+            <text class="arch-title" x="500" y="304" text-anchor="middle">B788AmapBox</text>
+            <text class="arch-sub" x="500" y="322" text-anchor="middle">ICAO · AIRAC 有效期</text>
+
+            <rect class="arch-box mag" x="700" y="276" width="250" height="64" rx="12" />
+            <text class="arch-title" x="825" y="304" text-anchor="middle">B788Vsd</text>
+            <text class="arch-sub" x="825" y="322" text-anchor="middle">DisplayComponent · SVG 剖面</text>
+
+            <rect class="arch-box cyan" x="50" y="382" width="250" height="56" rx="12" />
+            <text class="arch-title" x="175" y="406" text-anchor="middle">B788AmapStore</text>
+            <text class="arch-sub" x="175" y="424" text-anchor="middle">LRU 缓存 · sources[3]</text>
+
+            <rect class="arch-box cyan" x="375" y="382" width="250" height="56" rx="12" />
+            <text class="arch-title" x="500" y="406" text-anchor="middle">B788MapDate</text>
+            <text class="arch-sub" x="500" y="424" text-anchor="middle">AIRAC 生效日 / 周期</text>
+
+            <rect class="arch-box cyan" x="50" y="478" width="250" height="90" rx="12" />
+            <text class="arch-title" x="175" y="500" text-anchor="middle">三级数据回退</text>
+            <text class="arch-tiny" x="66" y="522">1　FileSource · b789_amap/*.json</text>
+            <text class="arch-tiny" x="66" y="540">2　BridgeSource · 127.0.0.1:8770</text>
+            <text class="arch-tiny" x="66" y="558">3　MsfsSource · 内置设施数据</text>
+
+            <rect class="arch-box" x="690" y="360" width="270" height="98" rx="12" />
+            <g>
+              <rect class="arch-chip" x="704" y="372" width="56" height="28" rx="8" />
+              <text class="arch-tiny" x="732" y="390" text-anchor="middle">Ofst</text>
+              <rect class="arch-chip" x="766" y="372" width="56" height="28" rx="8" />
+              <text class="arch-tiny" x="794" y="390" text-anchor="middle">Spd</text>
+              <rect class="arch-chip" x="828" y="372" width="56" height="28" rx="8" />
+              <text class="arch-tiny" x="856" y="390" text-anchor="middle">Hold</text>
+              <rect class="arch-chip" x="890" y="372" width="56" height="28" rx="8" />
+              <text class="arch-tiny" x="918" y="390" text-anchor="middle">B26</text>
+              <rect class="arch-chip" x="704" y="408" width="56" height="28" rx="8" />
+              <text class="arch-tiny" x="732" y="426" text-anchor="middle">Flap</text>
+              <rect class="arch-chip" x="766" y="408" width="56" height="28" rx="8" />
+              <text class="arch-tiny" x="794" y="426" text-anchor="middle">Fix</text>
+              <rect class="arch-chip" x="828" y="408" width="56" height="28" rx="8" />
+              <text class="arch-tiny" x="856" y="426" text-anchor="middle">R12</text>
+              <rect class="arch-chip" x="890" y="408" width="56" height="28" rx="8" />
+              <text class="arch-tiny" x="918" y="426" text-anchor="middle">Label2</text>
+            </g>
+
+            <rect class="arch-box mag" x="690" y="478" width="270" height="90" rx="12" />
+            <text class="arch-title" x="825" y="500" text-anchor="middle">Wiring Hooks</text>
+            <text class="arch-tiny" x="706" y="522">BoeingPathCalculator.attachCalc</text>
+            <text class="arch-tiny" x="706" y="540">MapTodLayer.attachMap</text>
+            <text class="arch-tiny" x="706" y="558">MfdInstrument · B788MapFix.register</text>
+
+            <text class="arch-note" x="500" y="590" text-anchor="middle">4 个接入点 · 零新增依赖 · 复用 Asobo 既有 MapLayer / DisplayComponent / ConsumerValue 框架</text>
+          </svg>
+        </div>
+
+        <div class="arch-notes">
+          <div class="arch-note-item reveal"><b>NdMap</b><span><code>withLayer('B788Amap', …)</code> 注入地图图层</span></div>
+          <div class="arch-note-item reveal"><b>NdInformation</b><span>插入 <code>B788AmapBox</code> 机场识别框</span></div>
+          <div class="arch-note-item reveal"><b>MenuDropdown</b><span>VSD 复选框接入 <code>B788Vsd.state(settings)</code></span></div>
+          <div class="arch-note-item reveal"><b>Wiring Hooks</b><span><code>attachCalc</code> · <code>attachMap</code> · <code>register</code></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ INSTALL ============ -->
+    <section class="section" id="install">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="eyebrow">INSTALLATION</p>
+          <h2>四步安装，<span class="grad-cyan">即刻起飞</span></h2>
+          <p class="section-sub">没有新的依赖，不需要构建工具：把两个文件和一个数据目录放进 Asobo 787-10 仪表包即可。</p>
+        </header>
+
+        <div class="install-grid">
+          <ol class="steps">
+            <li class="reveal">
+              <span class="step-no">01</span>
+              <div>
+                <h4>备份原文件</h4>
+                <p>进入 Asobo 787-10 仪表包目录，先备份 <code>MFD.js</code> 与 <code>MFD.css</code>，方便随时回滚。</p>
+              </div>
+            </li>
+            <li class="reveal">
+              <span class="step-no">02</span>
+              <div>
+                <h4>覆盖仪表代码</h4>
+                <p>用修改后的 <code>MFD.js</code> 与 <code>MFD.css</code> 替换同目录原文件。两份文件已包含机场地图与 VSD 的全部代码、样式与接入点。</p>
+              </div>
+            </li>
+            <li class="reveal">
+              <span class="step-no">03</span>
+              <div>
+                <h4>部署机场数据</h4>
+                <p>把 <code>b789_amap</code> 整个目录复制到仪表包根目录，使数据路径与 <code>B788AmapFileSource.base</code> 一致。</p>
+              </div>
+            </li>
+            <li class="reveal">
+              <span class="step-no">04</span>
+              <div>
+                <h4>进入模拟验证</h4>
+                <p>启动 MSFS 2024，加载 Asobo 787-10：在 MFD 中打开 <code>Airport Map</code> 页面，并在 MFD 菜单里勾选 <code>VSD</code>。</p>
+              </div>
+            </li>
+          </ol>
+
+          <aside class="path-card reveal">
+            <div class="path-title">TARGET PATH</div>
+            <pre>html_ui\Pages\VCockpit\Instruments\
+Airliners\WTB787_10\</pre>
+            <p class="path-note">该目录下应同时存在：</p>
+            <pre>MFD.js
+MFD.css
+b789_amap\</pre>
+            <div class="path-warn">
+              <span aria-hidden="true">⚠</span>
+              <span>请先备份原版文件。本页面为社区静态展示，与 Microsoft Flight Simulator、Asobo Studio 及 Boeing 无关联。</span>
+            </div>
+          </aside>
+        </div>
+
+        <div class="download-bar reveal">
+          <div class="download-copy">
+            <b>准备好了？</b>
+            <span>在 FlightSim.to 获取「Real Airport Maps for the Asobo 787」并开始安装。</span>
+          </div>
+          <a class="btn btn-primary" href="https://flightsim.to/addon/122285/real-airport-maps-for-the-asobo-787" target="_blank" rel="noopener noreferrer">前往下载 <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">787 MFD OVERHAUL</div>
+      <p>给 Asobo 787 的真实机场地图与 VSD 垂直剖面扩展。</p>
+      <p><a class="footer-link" href="https://flightsim.to/addon/122285/real-airport-maps-for-the-asobo-787" target="_blank" rel="noopener noreferrer">FlightSim.to 下载页：Real Airport Maps for the Asobo 787 ↗</a></p>
+      <p class="footer-meta">机场数据：X-Plane Scenery Gateway（GPL-2.0）与 OpenStreetMap 贡献者（ODbL）· 引擎设计参考 b789-overhaul · 本页面为静态展示，不收集任何数据。</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
